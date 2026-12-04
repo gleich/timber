@@ -30,7 +30,6 @@ type logger struct {
 type output struct {
 	logger   *log.Logger
 	renderer *lipgloss.Renderer
-	writer   io.Writer
 }
 
 func init() {
@@ -45,12 +44,10 @@ func init() {
 			mutex: sync.RWMutex{},
 			normalOutput: output{
 				logger:   log.New(out, "", 0),
-				writer:   out,
 				renderer: renderer,
 			},
 			errOutput: output{
 				logger:   log.New(errOut, "", 0),
-				writer:   errOut,
 				renderer: errRenderer,
 			},
 			fatalExitCode:     1,
@@ -105,7 +102,7 @@ func init() {
 func Out(writer io.Writer) {
 	globalLogger.mutex.Lock()
 	defer globalLogger.mutex.Unlock()
-	globalLogger.normalOutput.writer = writer
+	globalLogger.normalOutput.logger.SetOutput(writer)
 	globalLogger.normalOutput.renderer = lipgloss.NewRenderer(writer)
 	renderLevels(globalLogger, true, false)
 }
@@ -116,7 +113,7 @@ func Out(writer io.Writer) {
 func ErrOut(writer io.Writer) {
 	globalLogger.mutex.Lock()
 	defer globalLogger.mutex.Unlock()
-	globalLogger.errOutput.writer = writer
+	globalLogger.errOutput.logger.SetOutput(writer)
 	globalLogger.errOutput.renderer = lipgloss.NewRenderer(writer)
 	renderLevels(globalLogger, false, true)
 }

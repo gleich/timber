@@ -3,6 +3,7 @@ package timber
 import (
 	"bytes"
 	"log"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -126,5 +127,28 @@ func TestStackTraceLogging(t *testing.T) {
 	}
 	if strings.Contains(trace, "runtime.main") {
 		t.Fatalf("expected runtime.main to be trimmed from the trace:\n%s", trace)
+	}
+}
+
+func TestOutRedirects(t *testing.T) {
+	var normal, errs bytes.Buffer
+	Out(&normal)
+	ErrOut(&errs)
+	t.Cleanup(func() {
+		Out(os.Stdout)
+		ErrOut(os.Stderr)
+	})
+
+	Done("to-normal")
+	ErrorMsg("to-err")
+
+	if !strings.Contains(normal.String(), "to-normal") {
+		t.Errorf("expected Out writer to receive normal log, got %q", normal.String())
+	}
+	if !strings.Contains(errs.String(), "to-err") {
+		t.Errorf("expected ErrOut writer to receive error log, got %q", errs.String())
+	}
+	if strings.Contains(normal.String(), "to-err") || strings.Contains(errs.String(), "to-normal") {
+		t.Errorf("logs went to the wrong writer: normal=%q err=%q", normal.String(), errs.String())
 	}
 }
