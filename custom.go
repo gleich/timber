@@ -92,7 +92,7 @@ func init() {
 			},
 		}
 	)
-	renderLevels(&l, true, true)
+	renderLevels(&l)
 	globalLogger = &l
 }
 
@@ -104,7 +104,7 @@ func Out(writer io.Writer) {
 	defer globalLogger.mutex.Unlock()
 	globalLogger.normalOutput.logger.SetOutput(writer)
 	globalLogger.normalOutput.renderer = lipgloss.NewRenderer(writer)
-	renderLevels(globalLogger, true, false)
+	renderLevels(globalLogger)
 }
 
 // Set the output for Fatal, FatalMsg, Error, and ErrorMsg.
@@ -115,7 +115,7 @@ func ErrOut(writer io.Writer) {
 	defer globalLogger.mutex.Unlock()
 	globalLogger.errOutput.logger.SetOutput(writer)
 	globalLogger.errOutput.renderer = lipgloss.NewRenderer(writer)
-	renderLevels(globalLogger, false, true)
+	renderLevels(globalLogger)
 }
 
 // Set the exit code used by Fatal and FatalMsg.

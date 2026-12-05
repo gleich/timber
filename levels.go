@@ -19,40 +19,36 @@ type Level struct {
 	renderedMsg string
 }
 
-func (l *Level) render() {
-	l.renderedMsg = l.Style.Render(l.Message)
+func (l *Level) render(renderer *lipgloss.Renderer) {
+	l.renderedMsg = l.Style.Renderer(renderer).Render(l.Message)
 }
 
 func (l *Level) style(style lipgloss.Style) {
 	globalLogger.mutex.Lock()
 	defer globalLogger.mutex.Unlock()
 	l.Style = style
-	l.render()
+	renderLevels(globalLogger)
 }
 
 func (l *Level) set(newLevel Level) {
 	globalLogger.mutex.Lock()
 	defer globalLogger.mutex.Unlock()
 	*l = newLevel
-	l.render()
+	renderLevels(globalLogger)
 }
 
-func renderLevels(logger *logger, normalLevels bool, errLevels bool) {
-	var levels []*Level
-	if normalLevels {
-		levels = append(levels,
-			&logger.levels.Debug,
-			&logger.levels.Info,
-			&logger.levels.Done,
-			&logger.levels.Warning,
-		)
+func renderLevels(logger *logger) {
+	normalLevels := []*Level{
+		&logger.levels.Debug,
+		&logger.levels.Info,
+		&logger.levels.Done,
+		&logger.levels.Warning,
 	}
-	if errLevels {
-		levels = append(levels, &logger.levels.Error, &logger.levels.Fatal)
+	for _, level := range normalLevels {
+		level.render(logger.normalOutput.renderer)
 	}
-	for _, level := range levels {
-		level.render()
-	}
+	logger.levels.Error.render(logger.errOutput.renderer)
+	logger.levels.Fatal.render(logger.errOutput.renderer)
 }
 
 // Set the levels that timber logs at.
@@ -68,7 +64,7 @@ func SetLevels(levels Levels) {
 	globalLogger.mutex.Lock()
 	defer globalLogger.mutex.Unlock()
 	globalLogger.levels = levels
-	renderLevels(globalLogger, true, true)
+	renderLevels(globalLogger)
 }
 
 // Get the current levels

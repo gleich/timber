@@ -2,13 +2,14 @@ package timber
 
 import (
 	"bytes"
-	"log"
 	"os"
 	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/muesli/termenv"
 )
 
 func TestFormat(t *testing.T) {
@@ -50,10 +51,9 @@ func TestStackTraceLogging(t *testing.T) {
 
 	globalLogger.mutex.Lock()
 	oldShowStack := globalLogger.showErrorStack
-	oldErr := globalLogger.errOutput.logger
 	globalLogger.showErrorStack = true
-	globalLogger.errOutput.logger = log.New(&buf, "", 0)
 	globalLogger.mutex.Unlock()
+	ErrOut(&buf)
 
 	// Emit a non-fatal log so the process keeps running.
 	ErrorMsg("unit-test")
@@ -61,8 +61,8 @@ func TestStackTraceLogging(t *testing.T) {
 	// Restore globals.
 	globalLogger.mutex.Lock()
 	globalLogger.showErrorStack = oldShowStack
-	globalLogger.errOutput.logger = oldErr
 	globalLogger.mutex.Unlock()
+	ErrOut(os.Stderr)
 
 	out := buf.String()
 	parts := strings.SplitN(out, "\n", 2)
@@ -150,5 +150,47 @@ func TestOutRedirects(t *testing.T) {
 	}
 	if strings.Contains(normal.String(), "to-err") || strings.Contains(errs.String(), "to-normal") {
 		t.Errorf("logs went to the wrong writer: normal=%q err=%q", normal.String(), errs.String())
+	}
+}
+
+func TestColorsFollowOutput(t *testing.T) {
+	forceColor := func() {
+		globalLogger.mutex.Lock()
+		globalLogger.normalOutput.renderer.SetColorProfile(termenv.TrueColor)
+		globalLogger.errOutput.renderer.SetColorProfile(termenv.TrueColor)
+		globalLogger.mutex.Unlock()
+		SetLevels(GetLevels())
+	}
+	const escape = "\x1b["
+
+	forceColor()
+	var normal, errs bytes.Buffer
+	Out(&normal)
+	ErrOut(&errs)
+	t.Cleanup(func() {
+		Out(os.Stdout)
+		ErrOut(os.Stderr)
+	})
+
+	Done("plain")
+	ErrorMsg("plain")
+	if strings.Contains(normal.String(), escape) {
+		t.Errorf("expected no color codes for a non-terminal Out writer, got %q", normal.String())
+	}
+	if strings.Contains(errs.String(), escape) {
+		t.Errorf("expected no color codes for a non-terminal ErrOut writer, got %q", errs.String())
+	}
+
+	normal.Reset()
+	errs.Reset()
+	forceColor()
+
+	Done("colored")
+	ErrorMsg("colored")
+	if !strings.Contains(normal.String(), escape) {
+		t.Errorf("expected color codes when the Out writer supports color, got %q", normal.String())
+	}
+	if !strings.Contains(errs.String(), escape) {
+		t.Errorf("expected color codes when the ErrOut writer supports color, got %q", errs.String())
 	}
 }
