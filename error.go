@@ -59,7 +59,8 @@ func Fatal(err error, v ...any) {
 func FatalSince(err error, start time.Time, v ...any) {
 	globalLogger.mutex.RLock()
 	defer globalLogger.mutex.RUnlock()
-	logDurationError(err, globalLogger.levels.Fatal, globalLogger.showErrorStack, start, v...)
+	logDurationError(err, globalLogger.levels.Fatal, globalLogger.showFatalStack, start, v...)
+	os.Exit(globalLogger.fatalExitCode)
 }
 
 // Output a formatted FATAL-level message with information about the error
@@ -79,10 +80,11 @@ func FatalMsg(v ...any) {
 }
 
 // Output an FATAL-level message since a certain time
-func FatalMsgSince(err error, start time.Time, v ...any) {
+func FatalMsgSince(start time.Time, v ...any) {
 	globalLogger.mutex.RLock()
 	defer globalLogger.mutex.RUnlock()
-	logDurationError(err, globalLogger.levels.Fatal, globalLogger.showErrorStack, start, v...)
+	logDurationError(nil, globalLogger.levels.Fatal, globalLogger.showFatalStack, start, v...)
+	os.Exit(globalLogger.fatalExitCode)
 }
 
 // Output a formatted FATAL-level message

@@ -2,7 +2,9 @@ package timber
 
 import (
 	"bytes"
+	"errors"
 	"os"
+	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
@@ -218,5 +220,42 @@ func TestSinceUsesOwnLevel(t *testing.T) {
 		if !strings.Contains(buf.String(), tt.level.Message) {
 			t.Errorf("%s: expected level %q in output, got %q", tt.name, tt.level.Message, buf.String())
 		}
+	}
+}
+
+func TestFatalSinceExits(t *testing.T) {
+	const exitCode = 3
+	tests := map[string]func(){
+		"FatalSince":    func() { FatalSince(errors.New("boom"), time.Now(), "msg") },
+		"FatalMsgSince": func() { FatalMsgSince(time.Now(), "msg") },
+	}
+
+	if name := os.Getenv("TIMBER_FATAL_TEST"); name != "" {
+		FatalExitCode(exitCode)
+		ShowErrorStack(true)
+		ShowFatalStack(false)
+		tests[name]()
+		return
+	}
+
+	for name := range tests {
+		t.Run(name, func(t *testing.T) {
+			var stderr bytes.Buffer
+			cmd := exec.Command(os.Args[0], "-test.run=^TestFatalSinceExits$")
+			cmd.Env = append(os.Environ(), "TIMBER_FATAL_TEST="+name)
+			cmd.Stderr = &stderr
+			err := cmd.Run()
+
+			var exitErr *exec.ExitError
+			if !errors.As(err, &exitErr) || exitErr.ExitCode() != exitCode {
+				t.Fatalf("expected exit code %d, got %v", exitCode, err)
+			}
+			if !strings.Contains(stderr.String(), "FATAL") {
+				t.Errorf("expected a FATAL log, got %q", stderr.String())
+			}
+			if strings.Contains(stderr.String(), ".go:") {
+				t.Errorf("expected no stack trace with ShowFatalStack(false), got %q", stderr.String())
+			}
+		})
 	}
 }
