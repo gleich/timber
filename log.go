@@ -2,6 +2,7 @@ package timber
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -35,7 +36,7 @@ func logFormatted(level Level, format string, v ...any) {
 func logDurationNormal(level Level, start time.Time, v ...any) {
 	logNormal(
 		level,
-		append(v, globalLogger.durationFormatter(time.Since(start)))...,
+		append(slices.Clip(v), globalLogger.durationFormatter(time.Since(start)))...,
 	)
 }
 
@@ -68,7 +69,7 @@ func logDurationError(err error, level Level, outputStack bool, start time.Time,
 		level,
 		outputStack,
 		1,
-		append(v, globalLogger.durationFormatter(time.Since(start)))...,
+		append(slices.Clip(v), globalLogger.durationFormatter(time.Since(start)))...,
 	)
 }
 

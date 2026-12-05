@@ -288,3 +288,29 @@ func TestStackStartsAtPublicFunction(t *testing.T) {
 		}
 	}
 }
+
+func TestSinceDoesNotModifyArgs(t *testing.T) {
+	var buf bytes.Buffer
+	Out(&buf)
+	ErrOut(&buf)
+	t.Cleanup(func() {
+		Out(os.Stdout)
+		ErrOut(os.Stderr)
+	})
+
+	tests := []struct {
+		name string
+		log  func(...any)
+	}{
+		{"DoneSince", func(v ...any) { DoneSince(time.Now(), v...) }},
+		{"ErrorSince", func(v ...any) { ErrorSince(errors.New("boom"), time.Now(), v...) }},
+	}
+
+	for _, tt := range tests {
+		backing := []any{"msg", "untouched"}
+		tt.log(backing[:1]...)
+		if backing[1] != "untouched" {
+			t.Errorf("%s: overwrote the caller's slice, got %q", tt.name, backing[1])
+		}
+	}
+}
