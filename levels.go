@@ -69,6 +69,8 @@ func SetLevels(levels Levels) {
 
 // Get the current levels
 func GetLevels() Levels {
+	globalLogger.mutex.RLock()
+	defer globalLogger.mutex.RUnlock()
 	return globalLogger.levels
 }
 

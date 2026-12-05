@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -313,4 +314,23 @@ func TestSinceDoesNotModifyArgs(t *testing.T) {
 			t.Errorf("%s: overwrote the caller's slice, got %q", tt.name, backing[1])
 		}
 	}
+}
+
+func TestGetLevelsConcurrent(t *testing.T) {
+	levels := GetLevels()
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for range 100 {
+			SetLevels(levels)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for range 100 {
+			GetLevels()
+		}
+	}()
+	wg.Wait()
 }
