@@ -9,7 +9,7 @@ import (
 func Error(err error, v ...any) {
 	globalLogger.mutex.RLock()
 	defer globalLogger.mutex.RUnlock()
-	logError(err, globalLogger.levels.Error, globalLogger.showErrorStack, false, v...)
+	logError(err, globalLogger.levels.Error, globalLogger.showErrorStack, 0, v...)
 }
 
 // Output an ERROR-level message since a certain time with information about the error
@@ -30,7 +30,7 @@ func Errorf(err error, format string, v ...any) {
 func ErrorMsg(v ...any) {
 	globalLogger.mutex.RLock()
 	defer globalLogger.mutex.RUnlock()
-	logError(nil, globalLogger.levels.Error, globalLogger.showErrorStack, false, v...)
+	logError(nil, globalLogger.levels.Error, globalLogger.showErrorStack, 0, v...)
 }
 
 // Output an ERROR-level message since a certain time
@@ -51,7 +51,7 @@ func ErrorMsgf(format string, v ...any) {
 func Fatal(err error, v ...any) {
 	globalLogger.mutex.RLock()
 	defer globalLogger.mutex.RUnlock()
-	logError(err, globalLogger.levels.Fatal, globalLogger.showFatalStack, false, v...)
+	logError(err, globalLogger.levels.Fatal, globalLogger.showFatalStack, 0, v...)
 	os.Exit(globalLogger.fatalExitCode)
 }
 
@@ -75,7 +75,7 @@ func Fatalf(err error, format string, v ...any) {
 func FatalMsg(v ...any) {
 	globalLogger.mutex.RLock()
 	defer globalLogger.mutex.RUnlock()
-	logError(nil, globalLogger.levels.Fatal, globalLogger.showFatalStack, false, v...)
+	logError(nil, globalLogger.levels.Fatal, globalLogger.showFatalStack, 0, v...)
 	os.Exit(globalLogger.fatalExitCode)
 }
 

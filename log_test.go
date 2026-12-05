@@ -259,3 +259,32 @@ func TestFatalSinceExits(t *testing.T) {
 		})
 	}
 }
+
+func TestStackStartsAtPublicFunction(t *testing.T) {
+	var buf bytes.Buffer
+	ErrOut(&buf)
+	ShowErrorStack(true)
+	t.Cleanup(func() { ErrOut(os.Stderr) })
+
+	err := errors.New("boom")
+	tests := []struct {
+		name string
+		log  func()
+	}{
+		{"Error", func() { Error(err, "msg") }},
+		{"ErrorMsg", func() { ErrorMsg("msg") }},
+		{"Errorf", func() { Errorf(err, "msg %d", 1) }},
+		{"ErrorMsgf", func() { ErrorMsgf("msg %d", 1) }},
+		{"ErrorSince", func() { ErrorSince(err, time.Now(), "msg") }},
+		{"ErrorMsgSince", func() { ErrorMsgSince(time.Now(), "msg") }},
+	}
+
+	for _, tt := range tests {
+		buf.Reset()
+		tt.log()
+		want := "1. go.mattglei.ch/timber." + tt.name + "() "
+		if !strings.Contains(buf.String(), want) {
+			t.Errorf("%s: expected stack trace to start with %q, got:\n%s", tt.name, want, buf.String())
+		}
+	}
+}

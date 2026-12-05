@@ -39,7 +39,7 @@ func logDurationNormal(level Level, start time.Time, v ...any) {
 	)
 }
 
-func logError(err error, level Level, outputStack bool, formatted bool, v ...any) {
+func logError(err error, level Level, outputStack bool, skip int, v ...any) {
 	var errorText string
 	if err != nil {
 		errorText = err.Error()
@@ -57,11 +57,7 @@ func logError(err error, level Level, outputStack bool, formatted bool, v ...any
 
 	if outputStack {
 		out.WriteRune('\n')
-		callHeight := 4
-		if formatted {
-			callHeight++
-		}
-		stackTrace(out, callHeight)
+		stackTrace(out, 4+skip)
 	}
 	globalLogger.errOutput.logger.Print(out.String())
 }
@@ -71,11 +67,11 @@ func logDurationError(err error, level Level, outputStack bool, start time.Time,
 		err,
 		level,
 		outputStack,
-		false,
+		1,
 		append(v, globalLogger.durationFormatter(time.Since(start)))...,
 	)
 }
 
 func logErrorFormatted(err error, level Level, outputStack bool, format string, v ...any) {
-	logError(err, level, outputStack, true, fmt.Sprintf(format, v...))
+	logError(err, level, outputStack, 1, fmt.Sprintf(format, v...))
 }
