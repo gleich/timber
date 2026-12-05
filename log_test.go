@@ -194,3 +194,29 @@ func TestColorsFollowOutput(t *testing.T) {
 		t.Errorf("expected color codes when the ErrOut writer supports color, got %q", errs.String())
 	}
 }
+
+func TestSinceUsesOwnLevel(t *testing.T) {
+	var buf bytes.Buffer
+	Out(&buf)
+	t.Cleanup(func() { Out(os.Stdout) })
+
+	levels := GetLevels()
+	tests := []struct {
+		name  string
+		log   func(time.Time, ...any)
+		level Level
+	}{
+		{"DebugSince", DebugSince, levels.Debug},
+		{"InfoSince", InfoSince, levels.Info},
+		{"DoneSince", DoneSince, levels.Done},
+		{"WarningSince", WarningSince, levels.Warning},
+	}
+
+	for _, tt := range tests {
+		buf.Reset()
+		tt.log(time.Now(), "msg")
+		if !strings.Contains(buf.String(), tt.level.Message) {
+			t.Errorf("%s: expected level %q in output, got %q", tt.name, tt.level.Message, buf.String())
+		}
+	}
+}

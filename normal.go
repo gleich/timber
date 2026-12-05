@@ -55,7 +55,7 @@ func Info(v ...any) {
 func InfoSince(start time.Time, v ...any) {
 	globalLogger.mutex.RLock()
 	defer globalLogger.mutex.RUnlock()
-	logDurationNormal(globalLogger.levels.Done, start, v...)
+	logDurationNormal(globalLogger.levels.Info, start, v...)
 }
 
 // Output a formatted INFO-level message
@@ -76,7 +76,7 @@ func Warning(v ...any) {
 func WarningSince(start time.Time, v ...any) {
 	globalLogger.mutex.RLock()
 	defer globalLogger.mutex.RUnlock()
-	logDurationNormal(globalLogger.levels.Done, start, v...)
+	logDurationNormal(globalLogger.levels.Warning, start, v...)
 }
 
 // Output a formatted WARN-level message
