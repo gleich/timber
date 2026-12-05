@@ -4,7 +4,6 @@
     <img alt="lint workflow result" src="https://github.com/gleich/timber/actions/workflows/lint.yml/badge.svg">
     <img alt="test workflow result" src="https://github.com/gleich/timber/actions/workflows/test.yml/badge.svg">
     <img alt="GitHub go.mod Go version" src="https://img.shields.io/github/go-mod/go-version/gleich/timber">
-    <img alt="Golang report card" src ="https://goreportcard.com/badge/go.mattglei.ch/timber">
     <br>
     <i>Easy to use & pretty logger for golang</i>
     <br>
