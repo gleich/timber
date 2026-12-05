@@ -2,9 +2,11 @@ package timber
 
 import (
 	"fmt"
-	"runtime/debug"
+	"runtime"
 	"strings"
 )
+
+const maxStackDepth = 100
 
 type frame struct {
 	function string
@@ -12,36 +14,24 @@ type frame struct {
 }
 
 func framesFromCall(skip int) []frame {
-	frames := []frame{}
-	out := string(debug.Stack())
-	lines := strings.Split(out, "\n")
+	pcs := make([]uintptr, maxStackDepth)
+	n := runtime.Callers(skip, pcs)
+	callers := runtime.CallersFrames(pcs[:n])
 
-	// skip first line as that is information about the current goroutine that we do not care about
-	for i := 1 + (skip * 2); i < len(lines)-1; i++ {
-		f := frame{}
-		function := lines[i]
-		parameterStart := strings.IndexRune(function, '(')
-		if parameterStart != -1 {
-			function = fmt.Sprintf("%s()", function[:parameterStart])
+	frames := make([]frame, 0, n)
+	for {
+		f, more := callers.Next()
+		if !strings.HasPrefix(f.Function, "runtime.") {
+			// a frame's path is where it was called from, which is the location in the next frame
+			if len(frames) > 0 {
+				frames[len(frames)-1].path = fmt.Sprintf("%s:%d", f.File, f.Line)
+			}
+			frames = append(frames, frame{function: f.Function + "()"})
 		}
-		f.function = strings.TrimPrefix(function, "created by ")
-
-		pathParts := strings.Split(lines[i+1], " ")
-		f.path = strings.TrimSpace(strings.Join(pathParts[:len(pathParts)-1], " "))
-		frames = append(frames, f)
-		i++ // increase twice because we just processed 2 lines
+		if !more {
+			return frames
+		}
 	}
-
-	if len(frames) <= 1 {
-		return frames
-	}
-	// path for each frame should be shifted up 1
-	for i := 1; i < len(frames); i++ {
-		frames[i-1].path = frames[i].path
-	}
-	frames[len(frames)-1].path = ""
-
-	return frames
 }
 
 func stackTrace(builder *strings.Builder, skip int) {

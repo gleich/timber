@@ -152,3 +152,35 @@ func stringifyRecover(r any) string {
 		return "unknown"
 	}
 }
+
+type stackTester struct{}
+
+func (s *stackTester) frames() []frame {
+	return framesFromCall(0)
+}
+
+func inlinedFrames() []frame {
+	return framesFromCall(0)
+}
+
+func TestFramesFromCall_MethodNames(t *testing.T) {
+	frames := (&stackTester{}).frames()
+
+	want := "go.mattglei.ch/timber.(*stackTester).frames()"
+	for _, f := range frames {
+		if f.function == want {
+			return
+		}
+	}
+	t.Fatalf("expected a frame named %q, got %#v", want, frames)
+}
+
+func TestFramesFromCall_InlinedCallerHasPath(t *testing.T) {
+	frames := inlinedFrames()
+
+	for i, f := range frames[:len(frames)-1] {
+		if f.path == "" {
+			t.Fatalf("frame[%d] %s is missing its call site: %#v", i, f.function, frames)
+		}
+	}
+}
