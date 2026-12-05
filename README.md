@@ -13,9 +13,9 @@
 
 _The original package is [gleich/lumber](https://github.com/gleich/lumber)._
 
-- [Install](#-install)
-- [Logging Functions](#-logging-functions)
-  - [`timber.Done()`](#timberDone)
+- [Install](#install)
+- [Logging Functions](#logging-functions)
+  - [`timber.Done()`](#timberdone)
   - [`timber.Info()`](#timberinfo)
   - [`timber.Debug()`](#timberdebug)
   - [`timber.Warning()`](#timberwarning)
@@ -23,8 +23,8 @@ _The original package is [gleich/lumber](https://github.com/gleich/lumber)._
   - [`timber.ErrorMsg()`](#timbererrormsg)
   - [`timber.Fatal()`](#timberfatal)
   - [`timber.FatalMsg()`](#timberfatalmsg)
-- [Customization](#️-customization)
-- [Examples](#-examples)
+- [Customization](#customization)
+- [Examples](#examples)
 
 ## Install
 
@@ -36,7 +36,7 @@ go get -u go.mattglei.ch/timber
 
 ## Logging Functions
 
-To see a complete reference for the logging functions view the [package documentation](https://pkg.go.dev/go.mattglei.ch).
+To see a complete reference for the logging functions view the [package documentation](https://pkg.go.dev/go.mattglei.ch/timber).
 
 ### [`timber.Done()`](https://pkg.go.dev/go.mattglei.ch/timber#Done)
 
@@ -73,7 +73,7 @@ timber.Donef("running for %d minutes", 21)
 
 ### [`timber.Info()`](https://pkg.go.dev/go.mattglei.ch/timber#Info)
 
-Output a info log.
+Output an info log.
 
 Demo:
 
@@ -167,7 +167,7 @@ Outputs:
 > Like all other logging functions there is a `log.Printf()` version of this function, which in this case would be `timber.Warningf()`. Example:
 
 ```go
-timber.Warningf("Responded with a HTTP status code of %d.", 404)
+timber.Warningf("Responded with an HTTP status code of %d.", 404)
 ```
 
 ### [`timber.Error()`](https://pkg.go.dev/go.mattglei.ch/timber#Error)
@@ -187,7 +187,7 @@ import (
 
 func main() {
     fname := "invisible-file.txt"
-    _, err := os.ReadFile(fName)
+    _, err := os.ReadFile(fname)
     if err != nil {
         timber.Error(err, "failed to read from", fname)
     }
@@ -318,6 +318,6 @@ func main() {
 
 Check the [godoc documentation](https://pkg.go.dev/go.mattglei.ch/timber) to see all the customization functions.
 
-# Examples
+## Examples
 
 See some examples in the [\_examples/](_examples/) folder.
