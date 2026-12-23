@@ -7,7 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/colorprofile"
 )
 
 var globalLogger *logger
@@ -28,32 +29,33 @@ type logger struct {
 }
 
 type output struct {
-	logger   *log.Logger
-	renderer *lipgloss.Renderer
+	logger  *log.Logger
+	profile colorprofile.Profile
 }
 
 func init() {
+	lipgloss.EnableLegacyWindowsANSI(os.Stdout)
+	lipgloss.EnableLegacyWindowsANSI(os.Stderr)
+
 	var (
-		out         = os.Stdout
-		errOut      = os.Stderr
-		renderer    = lipgloss.NewRenderer(out)
-		errRenderer = lipgloss.NewRenderer(errOut)
-		bold        = lipgloss.NewStyle().Bold(true)
-		errStyle    = errRenderer.NewStyle().Bold(true).Foreground(lipgloss.Color("#FF4747"))
-		l           = logger{
+		out      = os.Stdout
+		errOut   = os.Stderr
+		bold     = lipgloss.NewStyle().Bold(true)
+		errStyle = bold.Foreground(lipgloss.Color("#FF4747"))
+		l        = logger{
 			mutex: sync.RWMutex{},
 			normalOutput: output{
-				logger:   log.New(out, "", 0),
-				renderer: renderer,
+				logger:  log.New(out, "", 0),
+				profile: detectProfile(out),
 			},
 			errOutput: output{
-				logger:   log.New(errOut, "", 0),
-				renderer: errRenderer,
+				logger:  log.New(errOut, "", 0),
+				profile: detectProfile(errOut),
 			},
 			fatalExitCode:     1,
 			showErrorStack:    true,
 			showFatalStack:    true,
-			stackPathStyle:    errRenderer.NewStyle().Foreground(lipgloss.Color("#6C6C6C")),
+			stackPathStyle:    lipgloss.NewStyle().Foreground(lipgloss.Color("#6C6C6C")),
 			timeFormat:        "01/02/2006 15:04:05 MST",
 			timezone:          time.UTC,
 			displayTime:       true,
@@ -61,9 +63,7 @@ func init() {
 			levels: Levels{
 				Debug: Level{
 					Message: "DEBUG",
-					Style: renderer.NewStyle().
-						Inherit(bold).
-						Foreground(lipgloss.Color("#2B95FF")),
+					Style:   bold.Foreground(lipgloss.Color("#2B95FF")),
 				},
 				Info: Level{
 					Message: "INFO ",
@@ -71,15 +71,11 @@ func init() {
 				},
 				Done: Level{
 					Message: "DONE ",
-					Style: renderer.NewStyle().
-						Inherit(bold).
-						Foreground(lipgloss.Color("#30CE75")),
+					Style:   bold.Foreground(lipgloss.Color("#30CE75")),
 				},
 				Warning: Level{
 					Message: "WARN ",
-					Style: renderer.NewStyle().
-						Inherit(bold).
-						Foreground(lipgloss.Color("#E1DC3F")),
+					Style:   bold.Foreground(lipgloss.Color("#E1DC3F")),
 				},
 				Error: Level{
 					Message: "ERROR",
@@ -103,7 +99,7 @@ func Out(writer io.Writer) {
 	globalLogger.mutex.Lock()
 	defer globalLogger.mutex.Unlock()
 	globalLogger.normalOutput.logger.SetOutput(writer)
-	globalLogger.normalOutput.renderer = lipgloss.NewRenderer(writer)
+	globalLogger.normalOutput.profile = detectProfile(writer)
 	renderLevels(globalLogger)
 }
 
@@ -114,7 +110,7 @@ func ErrOut(writer io.Writer) {
 	globalLogger.mutex.Lock()
 	defer globalLogger.mutex.Unlock()
 	globalLogger.errOutput.logger.SetOutput(writer)
-	globalLogger.errOutput.renderer = lipgloss.NewRenderer(writer)
+	globalLogger.errOutput.profile = detectProfile(writer)
 	renderLevels(globalLogger)
 }
 

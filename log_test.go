@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/muesli/termenv"
+	"github.com/charmbracelet/colorprofile"
 )
 
 func TestFormat(t *testing.T) {
@@ -159,8 +159,8 @@ func TestOutRedirects(t *testing.T) {
 func TestColorsFollowOutput(t *testing.T) {
 	forceColor := func() {
 		globalLogger.mutex.Lock()
-		globalLogger.normalOutput.renderer.SetColorProfile(termenv.TrueColor)
-		globalLogger.errOutput.renderer.SetColorProfile(termenv.TrueColor)
+		globalLogger.normalOutput.profile = colorprofile.TrueColor
+		globalLogger.errOutput.profile = colorprofile.TrueColor
 		globalLogger.mutex.Unlock()
 		SetLevels(GetLevels())
 	}

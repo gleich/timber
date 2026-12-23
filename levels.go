@@ -1,6 +1,9 @@
 package timber
 
-import "github.com/charmbracelet/lipgloss"
+import (
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/colorprofile"
+)
 
 // Levels used by timber for logging
 type Levels struct {
@@ -19,8 +22,8 @@ type Level struct {
 	renderedMsg string
 }
 
-func (l *Level) render(renderer *lipgloss.Renderer) {
-	l.renderedMsg = l.Style.Renderer(renderer).Render(l.Message)
+func (l *Level) render(profile colorprofile.Profile) {
+	l.renderedMsg = render(l.Style, profile, l.Message)
 }
 
 func (l *Level) style(style lipgloss.Style) {
@@ -45,10 +48,10 @@ func renderLevels(logger *logger) {
 		&logger.levels.Warning,
 	}
 	for _, level := range normalLevels {
-		level.render(logger.normalOutput.renderer)
+		level.render(logger.normalOutput.profile)
 	}
-	logger.levels.Error.render(logger.errOutput.renderer)
-	logger.levels.Fatal.render(logger.errOutput.renderer)
+	logger.levels.Error.render(logger.errOutput.profile)
+	logger.levels.Fatal.render(logger.errOutput.profile)
 }
 
 // Set the levels that timber logs at.

@@ -36,11 +36,12 @@ func framesFromCall(skip int) []frame {
 
 func stackTrace(builder *strings.Builder, skip int) {
 	frames := framesFromCall(skip)
-	pathStyle := globalLogger.stackPathStyle.Renderer(globalLogger.errOutput.renderer)
 	for i, f := range frames {
 		trace := fmt.Sprintf("%d. %s", i+1, f.function)
 		if f.path != "" {
-			trace = fmt.Sprintf("%s %s", trace, pathStyle.Render(
+			trace = fmt.Sprintf("%s %s", trace, render(
+				globalLogger.stackPathStyle,
+				globalLogger.errOutput.profile,
 				fmt.Sprintf("[%s]", f.path),
 			))
 		}
