@@ -8,9 +8,9 @@ import (
 )
 
 func main() {
-	timber.SetTimezone(time.Local)
-	timber.SetTimeFormat("Mon Jan 2 15:04:05 MST 2006")
-	timber.SetFatalExitCode(0)
+	timber.Timezone(time.Local)
+	timber.TimeFormat("Mon Jan 2 15:04:05 MST 2006")
+	timber.FatalExitCode(0)
 
 	randCap := 100
 	timber.Debug(rand.Intn(randCap))
